@@ -23,5 +23,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
   assets:
-    - assets/Imagens/
+    - assets/Imagens/ImgBUS.png
+    - assets/Imagens/Logo IF.png
+    - assets/Imagens/Logo IFCapau.png

@@ -24,6 +24,8 @@ class _MapaPageState extends State<MapaPage> {
 
   Timer? timer;
 
+  double tamanhoOnibus = 80;
+
   String painelAtivo = '';
 
   String rotaSelecionada = '06:00';
@@ -140,7 +142,8 @@ class _MapaPageState extends State<MapaPage> {
 
   void abrirPainel(String painel) {
     setState(() {
-      painelAtivo = painelAtivo == painel ? '' : painel;
+      painelAtivo =
+          painelAtivo == painel ? '' : painel;
     });
   }
 
@@ -160,8 +163,11 @@ class _MapaPageState extends State<MapaPage> {
 
   @override
   Widget build(BuildContext context) {
-    final largura = MediaQuery.of(context).size.width;
-    final altura = MediaQuery.of(context).size.height;
+    final largura =
+        MediaQuery.of(context).size.width;
+
+    final altura =
+        MediaQuery.of(context).size.height;
 
     return Scaffold(
       body: Stack(
@@ -173,44 +179,73 @@ class _MapaPageState extends State<MapaPage> {
               initialZoom: 17,
               minZoom: 3,
               maxZoom: 20,
+              onPositionChanged:
+                  (position, hasGesture) {
+                setState(() {
+                  tamanhoOnibus =
+                      (position.zoom ?? 17) * 4;
+
+                  if (tamanhoOnibus < 35) {
+                    tamanhoOnibus = 35;
+                  }
+
+                  if (tamanhoOnibus > 100) {
+                    tamanhoOnibus = 100;
+                  }
+                });
+              },
             ),
             children: [
               TileLayer(
                 urlTemplate:
                     'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-              ),
-              TileLayer(
+              ),              TileLayer(
                 urlTemplate:
                     'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
               ),
+
               MarkerLayer(
                 markers: [
                   Marker(
                     point: posicaoOnibus,
-                    width: 80, // Ajustado para corresponder diretamente ao tamanho do SVG
-                    height: 80,
-                    alignment: Alignment.center, // Garante a renderização correta do SVG no mapa
-                    child: SvgPicture.asset(
-                      'assets/Imagens/ImgBUS.svg',
+                    width: tamanhoOnibus,
+                    height: tamanhoOnibus,
+                    child: Image.asset(
+                      'assets/Imagens/ImgBUS.png',
                       fit: BoxFit.contain,
+                      errorBuilder:
+                          (
+                            context,
+                            error,
+                            stackTrace,
+                          ) {
+                        return const Icon(
+                          Icons.directions_bus,
+                          color: Colors.red,
+                          size: 60,
+                        );
+                      },
                     ),
                   ),
                 ],
               ),
             ],
           ),
+
           Positioned(
             top: 18,
             left: 90,
             right: 15,
             child: Container(
               height: 58,
-              padding: const EdgeInsets.symmetric(
+              padding:
+                  const EdgeInsets.symmetric(
                 horizontal: 18,
               ),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius:
+                    BorderRadius.circular(30),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
@@ -228,32 +263,38 @@ class _MapaPageState extends State<MapaPage> {
                   Expanded(
                     child: Text(
                       'IFPI Bus - Monitoramento em Tempo Real',
-                      overflow: TextOverflow.ellipsis,
+                      overflow:
+                          TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                        fontWeight:
+                            FontWeight.w600,
                       ),
                     ),
                   ),
                   CircleAvatar(
                     radius: 6,
-                    backgroundColor: Colors.green,
+                    backgroundColor:
+                        Colors.green,
                   ),
                 ],
               ),
             ),
           ),
+
           Positioned(
             left: 10,
             top: 15,
             child: Container(
               width: 70,
-              padding: const EdgeInsets.symmetric(
+              padding:
+                  const EdgeInsets.symmetric(
                 vertical: 10,
               ),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius:
+                    BorderRadius.circular(14),
                 boxShadow: const [
                   BoxShadow(
                     color: Colors.black26,
@@ -267,28 +308,47 @@ class _MapaPageState extends State<MapaPage> {
                     'assets/Imagens/Logo IF.png',
                     height: 42,
                   ),
+
                   const SizedBox(height: 12),
+
                   _menuBotao(
                     icon: Icons.route,
-                    ativo: painelAtivo == 'rotas',
-                    onTap: () => abrirPainel('rotas'),
+                    ativo:
+                        painelAtivo == 'rotas',
+                    onTap: () =>
+                        abrirPainel('rotas'),
                   ),
+
                   const SizedBox(height: 10),
+
                   _menuBotao(
                     icon: Icons.location_on,
-                    ativo: painelAtivo == 'paradas',
-                    onTap: () => abrirPainel('paradas'),
+                    ativo:
+                        painelAtivo ==
+                            'paradas',
+                    onTap: () =>
+                        abrirPainel(
+                          'paradas',
+                        ),
                   ),
+
                   const SizedBox(height: 10),
+
                   _menuBotao(
                     icon: Icons.people,
-                    ativo: painelAtivo == 'creditos',
-                    onTap: () => abrirPainel('creditos'),
+                    ativo:
+                        painelAtivo ==
+                            'creditos',
+                    onTap: () =>
+                        abrirPainel(
+                          'creditos',
+                        ),
                   ),
                 ],
               ),
             ),
           ),
+
           if (painelAtivo == 'rotas')
             Positioned(
               left: largura * 0.22,
@@ -299,44 +359,58 @@ class _MapaPageState extends State<MapaPage> {
                   maxWidth: 380,
                   maxHeight: altura * 0.60,
                 ),
-                padding: const EdgeInsets.all(18),
+                padding:
+                    const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius:
+                      BorderRadius.circular(18),
                   boxShadow: const [
                     BoxShadow(
                       color: Colors.black26,
                       blurRadius: 10,
                     ),
                   ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                ),                child: Column(
+                  mainAxisSize:
+                      MainAxisSize.min,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
                   children: [
                     const Text(
                       'Rotas',
                       style: TextStyle(
                         fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF006633),
+                        fontWeight:
+                            FontWeight.bold,
+                        color:
+                            Color(0xFF006633),
                       ),
                     ),
+
                     const SizedBox(height: 15),
-                    DropdownButtonFormField<String>(
+
+                    DropdownButtonFormField<
+                        String>(
                       value: rotaSelecionada,
-                      decoration: InputDecoration(
+                      decoration:
+                          InputDecoration(
                         filled: true,
-                        fillColor: Colors.grey.shade100,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
+                        fillColor:
+                            Colors.grey.shade100,
+                        border:
+                            OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius
+                                  .circular(
                             12,
                           ),
                         ),
                       ),
                       items: rotas.keys
                           .map(
-                            (rota) => DropdownMenuItem(
+                            (rota) =>
+                                DropdownMenuItem(
                               value: rota,
                               child: Text(
                                 rota,
@@ -350,48 +424,68 @@ class _MapaPageState extends State<MapaPage> {
                         }
 
                         setState(() {
-                          rotaSelecionada = value;
+                          rotaSelecionada =
+                              value;
                         });
                       },
                     ),
+
                     const SizedBox(height: 15),
+
                     Flexible(
                       child: ListView.builder(
                         shrinkWrap: true,
-                        itemCount: rotas[rotaSelecionada]!.length,
-                        itemBuilder: (context, index) {
+                        itemCount:
+                            rotas[
+                                rotaSelecionada]!
+                                .length,
+                        itemBuilder:
+                            (context, index) {
                           return Card(
                             elevation: 0,
-                            color: Colors.green.shade50,
+                            color:
+                                Colors.green
+                                    .shade50,
                             child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: const Color(
+                              leading:
+                                  CircleAvatar(
+                                backgroundColor:
+                                    const Color(
                                   0xFF006633,
                                 ),
                                 child: Text(
                                   '${index + 1}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style:
+                                      const TextStyle(
+                                    color:
+                                        Colors
+                                            .white,
                                   ),
                                 ),
                               ),
                               title: Text(
-                                rotas[rotaSelecionada]![index],
+                                rotas[
+                                    rotaSelecionada]![index],
                               ),
                             ),
                           );
                         },
                       ),
                     ),
+
                     const SizedBox(height: 12),
+
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(
+                        style:
+                            ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color(
                             0xFF006633,
                           ),
-                          foregroundColor: Colors.white,
+                          foregroundColor:
+                              Colors.white,
                         ),
                         onPressed: () {
                           setState(() {
@@ -410,6 +504,7 @@ class _MapaPageState extends State<MapaPage> {
                 ),
               ),
             ),
+
           if (painelAtivo == 'paradas')
             Positioned(
               left: largura * 0.22,
@@ -420,10 +515,12 @@ class _MapaPageState extends State<MapaPage> {
                   maxWidth: 380,
                   maxHeight: altura * 0.65,
                 ),
-                padding: const EdgeInsets.all(18),
+                padding:
+                    const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius:
+                      BorderRadius.circular(18),
                   boxShadow: const [
                     BoxShadow(
                       color: Colors.black26,
@@ -437,34 +534,47 @@ class _MapaPageState extends State<MapaPage> {
                       'Paradas',
                       style: TextStyle(
                         fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF006633),
+                        fontWeight:
+                            FontWeight.bold,
+                        color:
+                            Color(0xFF006633),
                       ),
                     ),
+
                     const SizedBox(height: 12),
+
                     TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Pesquisar parada',
-                        prefixIcon: const Icon(
+                      decoration:
+                          InputDecoration(
+                        hintText:
+                            'Pesquisar parada',
+                        prefixIcon:
+                            const Icon(
                           Icons.search,
                         ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
+                        border:
+                            OutlineInputBorder(
+                          borderRadius:
+                              BorderRadius
+                                  .circular(
                             12,
                           ),
                         ),
                       ),
                       onChanged: (value) {
                         setState(() {
-                          pesquisaParada = value;
+                          pesquisaParada =
+                              value;
                         });
                       },
                     ),
-                    const SizedBox(height: 12),
-                    Expanded(
+
+                    const SizedBox(height: 12),                    Expanded(
                       child: ListView.builder(
-                        itemCount: paradasFiltradas.length,
-                        itemBuilder: (context, index) {
+                        itemCount:
+                            paradasFiltradas.length,
+                        itemBuilder:
+                            (context, index) {
                           return ListTile(
                             leading: const Icon(
                               Icons.location_on,
@@ -473,21 +583,27 @@ class _MapaPageState extends State<MapaPage> {
                               ),
                             ),
                             title: Text(
-                              paradasFiltradas[index],
+                              paradasFiltradas[
+                                  index],
                             ),
                           );
                         },
                       ),
                     ),
+
                     const SizedBox(height: 12),
+
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(
+                        style:
+                            ElevatedButton.styleFrom(
+                          backgroundColor:
+                              const Color(
                             0xFF006633,
                           ),
-                          foregroundColor: Colors.white,
+                          foregroundColor:
+                              Colors.white,
                         ),
                         onPressed: () {
                           setState(() {
@@ -506,6 +622,7 @@ class _MapaPageState extends State<MapaPage> {
                 ),
               ),
             ),
+
           if (painelAtivo == 'creditos')
             Positioned(
               left: largura * 0.22,
@@ -516,10 +633,12 @@ class _MapaPageState extends State<MapaPage> {
                   maxWidth: 380,
                   maxHeight: altura * 0.45,
                 ),
-                padding: const EdgeInsets.all(20),
+                padding:
+                    const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius:
+                      BorderRadius.circular(18),
                   boxShadow: const [
                     BoxShadow(
                       color: Colors.black26,
@@ -528,54 +647,84 @@ class _MapaPageState extends State<MapaPage> {
                   ],
                 ),
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  mainAxisSize:
+                      MainAxisSize.min,
                   children: [
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisSize:
+                              MainAxisSize.min,
                           children: [
                             Image.asset(
                               'assets/Imagens/Logo IFCapau.png',
                               height: 70,
                             ),
-                            const SizedBox(height: 15),
+
+                            const SizedBox(
+                              height: 15,
+                            ),
+
                             const Text(
                               'Créditos',
                               style: TextStyle(
                                 fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF006633),
+                                fontWeight:
+                                    FontWeight.bold,
+                                color: Color(
+                                  0xFF006633,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 18),
+
+                            const SizedBox(
+                              height: 18,
+                            ),
+
                             const Text(
                               'Desenvolvedor',
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                                fontWeight:
+                                    FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 5),
+
+                            const SizedBox(
+                              height: 5,
+                            ),
+
                             const Text(
                               'Gabriel Henrique',
                             ),
-                            const SizedBox(height: 18),
+
+                            const SizedBox(
+                              height: 18,
+                            ),
+
                             const Text(
                               'Colaborador',
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
+                                fontWeight:
+                                    FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 5),
+
+                            const SizedBox(
+                              height: 5,
+                            ),
+
                             const Text(
                               'Gabriel Victor',
+                            ),                            const SizedBox(
+                              height: 10,
                             ),
-                            const SizedBox(height: 10),
                           ],
                         ),
                       ),
                     ),
+
                     const SizedBox(height: 12),
+
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
@@ -602,12 +751,15 @@ class _MapaPageState extends State<MapaPage> {
                 ),
               ),
             ),
+
           Positioned(
             right: 15,
-            bottom: 30, // Posicionado de forma limpa no canto inferior direito
+            bottom: 30,
             child: FloatingActionButton(
               heroTag: 'centralizar',
-              backgroundColor: const Color(0xFF006633),
+              backgroundColor: const Color(
+                0xFF006633,
+              ),
               onPressed: centralizarOnibus,
               child: const Icon(
                 Icons.my_location,
@@ -627,19 +779,36 @@ class _MapaPageState extends State<MapaPage> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(
+        12,
+      ),
       child: Container(
         width: 48,
         height: 48,
         decoration: BoxDecoration(
           color: ativo
-              ? const Color.fromARGB(255, 134, 3, 3)
-              : const Color.fromARGB(255, 1, 88, 13),
-          borderRadius: BorderRadius.circular(12),
+              ? const Color.fromARGB(
+                  255,
+                  134,
+                  3,
+                  3,
+                )
+              : const Color.fromARGB(
+                  255,
+                  1,
+                  88,
+                  13,
+                ),
+          borderRadius:
+              BorderRadius.circular(
+            12,
+          ),
         ),
         child: Icon(
           icon,
-          color: ativo ? Colors.white : Colors.black87,
+          color: ativo
+              ? Colors.white
+              : Colors.black87,
         ),
       ),
     );
